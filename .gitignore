@@ -1,0 +1,6 @@
+# Backend: repo privado propio
+backend/
+# Planillas con datos de clientes (DNI, teléfonos): nunca al repo público
+*.xlsx
+*.bak
+node_modules/

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T01:20:00-03:00",
+  "title": "Design System: Reclamos",
+  "extensions": {
+    "inheritsFrom": { "system": "C-Stock", "path": "C:\\Users\\Administrator\\Documents\\C-Stock\\DESIGN.md", "inherited": ["neutros bg/surface/line/ink", "system-ui y cifras tabulares", "íconos SVG trazo 1.8", "radios 12/14/18/22/píldora", "sombras de reposo, botón y capa", "hojas inferiores", "navegación inferior con píldora activa", "botón principal pegajoso de 56px", "objetivos de 44px"], "own": ["Petróleo Postventa", "barra de SLA", "colores de estado de caso", "marca de prioridad con bandera", "vista previa del WhatsApp"] },
+    "colorMeta": {
+      "brand": { "role": "primary", "displayName": "Petróleo Postventa", "canonical": "#0e6f7a", "dark": "#2aa5b3", "tonalRamp": ["#062e33", "#09444b", "#0b5c65", "#0e6f7a", "#2aa5b3", "#6cc3cd", "#b4e1e6", "#e3f2f4"] },
+      "brand-hover": { "role": "primary", "displayName": "Petróleo hundido", "dark": "#4cbac7" },
+      "brand-soft": { "role": "primary", "displayName": "Petróleo suave", "dark": "#132b2f" },
+      "state-gray-ink": { "role": "secondary", "displayName": "Gris Pendiente", "tonalRamp": ["#1f2530", "#323a47", "#4a5565", "#6b7585", "#8a94a4", "#b4bcc8", "#d4d9e1", "#eef0f3"] },
+      "state-blue-ink": { "role": "secondary", "displayName": "Azul En gestión", "tonalRamp": ["#0b2350", "#123677", "#1849a3", "#2f64c8", "#5f8ae0", "#9bbcff", "#bcd0f3", "#e6eefc"] },
+      "state-orange-ink": { "role": "secondary", "displayName": "Naranja Servicio técnico", "tonalRamp": ["#3d2002", "#5c3104", "#8a4a05", "#b26200", "#e08a2a", "#f5b46a", "#f2cd9b", "#fff1e0"] },
+      "state-green-ink": { "role": "secondary", "displayName": "Verde Listo", "tonalRamp": ["#0a2d1a", "#11452a", "#17613b", "#1f7f4e", "#3fa871", "#86e0b1", "#b7e0c8", "#e7f6ed"] },
+      "state-green2-ink": { "role": "secondary", "displayName": "Verde Resuelto", "tonalRamp": ["#062615", "#0d4d29", "#156b3b", "#228a50", "#3f8a63", "#6fc496", "#a8f0c8", "#c9ecd8"] },
+      "danger": { "role": "secondary", "displayName": "Rojo Vencido", "dark": "#ff7b72", "tonalRamp": ["#3a0b08", "#6b2c29", "#a3201a", "#b42318", "#e0574d", "#ff9a92", "#f3b9b5", "#fdeceb"] },
+      "amber-ink": { "role": "secondary", "displayName": "Ámbar Aviso", "tonalRamp": ["#2e1e04", "#5a4620", "#80520a", "#b26200", "#d9952e", "#f0c773", "#f0d9a0", "#fff5df"] },
+      "sla-ok": { "role": "tertiary", "displayName": "Medidor en curso", "dark": "#8a94a4" },
+      "sla-off": { "role": "tertiary", "displayName": "Medidor vacío", "dark": "#2c323b" },
+      "bg": { "role": "neutral", "displayName": "Gris Pasillo", "dark": "#0f1115" },
+      "surface": { "role": "neutral", "displayName": "Superficie", "dark": "#171a1f" },
+      "ink": { "role": "neutral", "displayName": "Tinta", "dark": "#eef1f5" },
+      "muted": { "role": "neutral", "displayName": "Apagado", "dark": "#9aa3b2" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título del login." },
+      "count": { "displayName": "Conteo", "purpose": "Conteo de Para atender hoy; rojo con casos pendientes." },
+      "headline": { "displayName": "Headline", "purpose": "Nombre del cliente en la ficha." },
+      "band-title": { "displayName": "Título de banda", "purpose": "Reclamos en la banda, pasos del alta, tarjeta Yo." },
+      "search-input": { "displayName": "Buscador", "purpose": "Texto del buscador de 58px." },
+      "title": { "displayName": "Title", "purpose": "Encabezados de sección y de hojas." },
+      "row-name": { "displayName": "Nombre en fila", "purpose": "Cliente en filas y opciones." },
+      "body": { "displayName": "Body", "purpose": "Texto corriente y vista previa del WhatsApp." },
+      "meta": { "displayName": "Meta", "purpose": "N° de caso, motivo, bitácora." },
+      "label": { "displayName": "Label", "purpose": "Chips, prioridad, seguimiento, etiqueta de SLA." }
+    },
+    "shadows": [
+      { "name": "rest", "value": "0 1px 2px rgba(15,23,42,.05)", "dark": "none", "purpose": "Cabecera de la ficha y tarjeta de Yo." },
+      { "name": "button", "value": "0 6px 16px rgba(15,23,42,.18)", "dark": "none", "purpose": "Botón principal pegajoso." },
+      { "name": "layer", "value": "0 16px 40px rgba(15,23,42,.18)", "dark": "0 18px 44px rgba(0,0,0,.5)", "purpose": "Hojas inferiores y avisos, sobre rgba(6,12,20,.5)." },
+      { "name": "focus-ring", "value": "0 0 0 3px rgba(14,111,122,.18)", "dark": "0 0 0 3px rgba(42,165,179,.28)", "purpose": "Foco de campos." },
+      { "name": "search-focus", "value": "0 0 0 4px rgba(255,255,255,.4)", "purpose": "Foco del buscador sobre la banda petróleo." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Entrada de ficha y hojas." },
+      { "name": "slide-in", "value": "0.24s translateX(100%) a 0", "purpose": "Ficha en móvil." },
+      { "name": "sheet-up", "value": "0.24s translateY(100%) a 0", "purpose": "Hojas inferiores." },
+      { "name": "reduced-motion", "value": "animation/transition: none", "purpose": "prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": [
+      { "name": "sheet-dialog", "value": "720px" },
+      { "name": "split", "value": "900px" }
+    ]
+  },
+  "components": [
+    { "name": "Banda y buscador", "kind": "nav", "refersTo": "band", "description": "Banda petróleo con título y el buscador de 58px dentro.", "html": "<header class=\"ds-band\"><h1>Reclamos</h1><p>Joaquín · sincronizado hace 2 min</p><input class=\"ds-search\" placeholder=\"Nombre, DNI o N° de caso\"></header>", "css": ".ds-band{background:#0e6f7a;color:#fff;padding:12px 14px 16px;border-radius:0 0 22px 22px;font-family:system-ui,sans-serif}.ds-band h1{margin:0;font-size:20px;font-weight:750;letter-spacing:-.02em}.ds-band p{margin:0;font-size:13px;opacity:.92}.ds-search{margin-top:12px;width:100%;box-sizing:border-box;height:58px;padding:0 16px;border:1.5px solid #0e6f7a;border-radius:14px;background:#fff;color:#0f172a;font:600 18px system-ui,sans-serif}.ds-search::placeholder{color:#536072;font-weight:400}.ds-search:focus{outline:none;box-shadow:0 0 0 4px rgba(255,255,255,.4)}" },
+    { "name": "Botón principal", "kind": "button", "refersTo": "button-primary-big", "description": "Nuevo reclamo, pegajoso sobre la barra inferior.", "html": "<button class=\"ds-btn-primary\">Nuevo reclamo</button>", "css": ".ds-btn-primary{min-height:56px;padding:0 18px;border:0;border-radius:14px;background:#0e6f7a;color:#fff;font:750 17px system-ui,sans-serif;box-shadow:0 6px 16px rgba(15,23,42,.18);cursor:pointer}.ds-btn-primary:hover{background:#0b5c65}.ds-btn-primary:focus-visible{outline:3px solid #0e6f7a;outline-offset:2px}" },
+    { "name": "Botón outline", "kind": "button", "refersTo": "button-outline", "description": "Acción secundaria, por ejemplo Volver.", "html": "<button class=\"ds-btn-out\">Volver</button>", "css": ".ds-btn-out{min-height:48px;padding:0 18px;border:1.5px solid #d9dee6;border-radius:14px;background:#fff;color:#0f172a;font:750 16px system-ui,sans-serif;cursor:pointer}.ds-btn-out:hover{background:#f7f8fa}.ds-btn-out:focus-visible{outline:3px solid #0e6f7a;outline-offset:2px}" },
+    { "name": "Campo", "kind": "input", "refersTo": "input", "description": "Campo de formulario con foco petróleo.", "html": "<input class=\"ds-input\" placeholder=\"Teléfono\">", "css": ".ds-input{width:100%;box-sizing:border-box;min-height:52px;padding:12px 14px;border:1px solid #d9dee6;border-radius:12px;background:#fff;color:#0f172a;font:16px system-ui,sans-serif}.ds-input:focus{outline:none;border-color:#0e6f7a;box-shadow:0 0 0 3px rgba(14,111,122,.18)}" },
+    { "name": "Chips de estado", "kind": "chip", "refersTo": "chip-state-blue", "description": "Un tono fijo por estado de caso.", "html": "<span class=\"ds-chip ds-gray\">Pendiente</span> <span class=\"ds-chip ds-blue\">Recibido</span> <span class=\"ds-chip ds-orange\">En servicio técnico</span> <span class=\"ds-chip ds-green\">Producto en sucursal</span> <span class=\"ds-chip ds-green2\">Caso resuelto</span>", "css": ".ds-chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid;border-radius:999px;font:700 12px system-ui,sans-serif}.ds-gray{background:#eef0f3;color:#4a5565;border-color:#d4d9e1}.ds-blue{background:#e6eefc;color:#1849a3;border-color:#bcd0f3}.ds-orange{background:#fff1e0;color:#8a4a05;border-color:#f2cd9b}.ds-green{background:#e7f6ed;color:#17613b;border-color:#b7e0c8}.ds-green2{background:#c9ecd8;color:#0d4d29;border-color:#6fc496}" },
+    { "name": "Marca de prioridad", "kind": "custom", "description": "Bandera SVG y palabra; Urgente rojo, Alta ámbar.", "html": "<span class=\"ds-prio\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" y1=\"22\" x2=\"4\" y2=\"15\"/></svg>Urgente</span> <span class=\"ds-prio ds-amber\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" y1=\"22\" x2=\"4\" y2=\"15\"/></svg>Alta</span>", "css": ".ds-prio{display:inline-flex;align-items:center;gap:4px;font:700 12px system-ui,sans-serif;color:#a3201a}.ds-prio.ds-amber{color:#80520a}" },
+    { "name": "Barra de SLA", "kind": "custom", "refersTo": "sla-bar", "description": "Un segmento por día del máximo del estado; ámbar el último día, rojo vencido.", "html": "<div class=\"ds-sla-row\"><div class=\"ds-sla\"><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i></div><span>día 2 de 4</span></div><div class=\"ds-sla-row\"><div class=\"ds-sla warn\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i></div><span class=\"w\">último día</span></div><div class=\"ds-sla-row\"><div class=\"ds-sla bad\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i></div><span class=\"b\">vencido</span></div>", "css": ".ds-sla-row{display:grid;justify-items:end;gap:4px;margin-bottom:10px;font:700 12px system-ui,sans-serif;color:#536072}.ds-sla-row .w{color:#80520a}.ds-sla-row .b{color:#a3201a}.ds-sla{display:flex;gap:2px;width:76px}.ds-sla i{flex:1;height:8px;border-radius:2px;background:#dfe3ea}.ds-sla i.on{background:#64748b}.ds-sla.warn i.on{background:#b26200}.ds-sla.bad i.on{background:#b42318}" },
+    { "name": "Fila de caso", "kind": "card", "refersTo": "case-row", "description": "Fila de 64px: N° de caso, cliente, chips y SLA a la derecha.", "html": "<button class=\"ds-row\"><span class=\"m\"><span class=\"n\">R-000123</span><span class=\"c\">María Gómez</span><span class=\"x\">Heladera no enfría</span></span><span class=\"ds-sla\"><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i></span></button>", "css": ".ds-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:64px;padding:10px 16px;border:0;border-bottom:1px solid #eef0f3;background:#fff;text-align:left;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}.ds-row:hover{background:#f7f8fa}.ds-row:focus-visible{outline:3px solid #0e6f7a;outline-offset:2px}.ds-row .m{display:grid;gap:3px}.ds-row .n{font-size:13px;color:#536072}.ds-row .c{font-size:16px;font-weight:750;color:#0f172a}.ds-row .x{font-size:13px;color:#536072}.ds-row .ds-sla{display:flex;gap:2px;width:76px}.ds-row .ds-sla i{flex:1;height:8px;border-radius:2px;background:#dfe3ea}.ds-row .ds-sla i.on{background:#64748b}" },
+    { "name": "Vista previa del WhatsApp", "kind": "custom", "refersTo": "message-preview", "description": "Mensaje exacto que recibe el cliente antes de confirmar el cambio de estado.", "html": "<div class=\"ds-msg\">Hola María, tu producto ya llegó a la sucursal. Podés pasar a retirarlo de lunes a sábado.</div><div class=\"ds-acc\"><button class=\"o\">Volver</button><button class=\"p\">Cambiar y avisar</button></div>", "css": ".ds-msg{padding:12px 14px;max-height:40vh;overflow-y:auto;background:#f7f8fa;border:1px solid #d9dee6;border-radius:12px;font:15px/1.45 system-ui,sans-serif;color:#0f172a;white-space:pre-wrap}.ds-acc{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;margin-top:12px}.ds-acc button{min-height:48px;border-radius:14px;font:750 16px system-ui,sans-serif;cursor:pointer}.ds-acc .o{background:#fff;border:1.5px solid #d9dee6;color:#0f172a}.ds-acc .p{background:#0e6f7a;border:0;color:#fff}.ds-acc .p:hover{background:#0b5c65}.ds-acc button:focus-visible{outline:3px solid #0e6f7a;outline-offset:2px}" },
+    { "name": "Navegación inferior", "kind": "nav", "refersTo": "tab-bar", "description": "Hoy · Mis casos · Yo; activa en petróleo con píldora suave.", "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\"><span class=\"p\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><polyline points=\"12 7 12 12 15 14\"/></svg></span>Hoy</button><button><span class=\"p\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/></svg></span>Mis casos</button><button><span class=\"p\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/></svg></span>Yo</button></nav>", "css": ".ds-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.94);border-top:1px solid #e3e6eb}.ds-tabs button{height:52px;display:grid;justify-items:center;align-content:center;gap:1px;border:0;background:transparent;color:#536072;font:650 12px system-ui,sans-serif;cursor:pointer}.ds-tabs .p{display:grid;place-items:center;width:54px;height:30px;border-radius:999px}.ds-tabs [aria-current=page]{color:#0e6f7a;font-weight:750}.ds-tabs [aria-current=page] .p{background:#e3f2f4}.ds-tabs button:focus-visible{outline:3px solid #0e6f7a;outline-offset:2px}" }
+  ],
+  "narrative": {
+    "northStar": "El mostrador en un toque",
+    "overview": "Reclamos es la App de postventa de la familia C-Stock: se usa en el mostrador con el cliente adelante y en el escritorio para atender los casos del día. Hereda de C-Stock la base completa (fondo gris neutro, superficies blancas o grafito en oscuro con borde fino, tinta casi negra, system-ui en pesos altos, cifras tabulares, íconos SVG de trazo 1.8, píldoras y objetivos de 44px, hojas inferiores, botón principal pegajoso de 56px sobre la barra inferior). Quien usa una App entiende la otra.\n\nLo propio de Reclamos: un solo color, Petróleo Postventa, que no cambia con el contexto (en C-Stock el color es la ubicación; acá es la App). Pinta la banda superior, el borde del buscador, la pestaña activa y el botón principal, y nada más. Encima de esa base vive el lenguaje del caso: chips de estado con colores fijos, la marca de prioridad con bandera, la barra de SLA segmentada por día y la vista previa del mensaje de WhatsApp antes de cambiar un estado.\n\nLa densidad es de herramienta: filas de 64px separadas por línea suave, conteos tabulares grandes, lo urgente arriba. Nada de tablero de KPIs, degradés, sombras de color ni franjas laterales.",
+    "keyCharacteristics": [
+      "Un color de App (Petróleo Postventa) en cuatro lugares; el resto es neutro.",
+      "Estados de caso con colores fijos que nunca se confunden con el petróleo.",
+      "La barra de SLA es la firma: un segmento por día del máximo de su estado.",
+      "Modo claro y oscuro completos, con los mismos roles.",
+      "system-ui, pesos 650 a 850, cifras tabulares en todo el cuerpo.",
+      "Objetivos táctiles de 44px o más; íconos SVG trazo 1.8 con `currentColor`."
+    ],
+    "rules": [
+      { "name": "La Regla del Petróleo en Cuatro Lugares", "body": "Petróleo Postventa aparece en la banda, el borde del buscador, la pestaña activa y el botón principal (más foco, cursor y selección). Ningún otro elemento lo usa; la barra de avance del alta y la píldora de filtro activa van en tinta.", "section": "colors" },
+      { "name": "La Regla de Estados Fijos", "body": "Cada estado de caso tiene un tono y no se reasigna entre pantallas. El petróleo nunca marca un estado y ningún color de estado pinta la App.", "section": "colors" },
+      { "name": "La Regla del Rojo Merecido", "body": "El rojo significa vencido, urgente o destructivo. Un caso dentro del plazo no lleva rojo ni verde en el medidor.", "section": "colors" },
+      { "name": "La Regla de los Números Parejos", "body": "Heredada: toda cifra es tabular, y acá está fijada en el `body`, no elemento por elemento.", "section": "typography" },
+      { "name": "La Regla Sin Color en la Sombra", "body": "Heredada: sombras de tinta neutra, nunca petróleo; la banda no lleva sombra ni degradé.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar Petróleo Postventa solo en banda, borde del buscador, pestaña activa y botón principal (más foco, cursor y selección).",
+      "Do pintar cada estado de caso con su tono fijo: gris pendiente, azul en gestión, naranja servicio técnico, verde listo, verde resuelto.",
+      "Do mostrar el SLA de cada caso abierto con la barra segmentada por día, ámbar el último día y rojo vencido.",
+      "Do marcar prioridad con la bandera SVG y la palabra; Normal no se marca.",
+      "Do mostrar el mensaje exacto del WhatsApp antes de confirmar un cambio de estado.",
+      "Do mantener objetivos táctiles de 44px o más y el botón principal pegajoso de 56px.",
+      "Do definir cada color nuevo en claro y en oscuro."
+    ],
+    "donts": [
+      "Don't volver al tablero de KPIs ni a la lista plana por fecha.",
+      "Don't usar petróleo para un estado ni un color de estado para la App.",
+      "Don't pintar de verde un caso solo por estar dentro del plazo; el medidor en curso va en gris pizarra.",
+      "Don't usar degradés, sombras de color ni franjas laterales.",
+      "Don't usar glifos de texto o emoji como íconos.",
+      "Don't bajar de 12px en ningún texto."
+    ]
+  }
+}
