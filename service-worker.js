@@ -6,16 +6,32 @@
  *
  * Qué NUNCA se intercepta ni se guarda:
  *   - Solicitudes que no sean GET (altas, cambios, notas).
- *   - Google Apps Script y cualquier otro dominio externo: el transporte hacia
- *     el servidor es una navegación de otro origen y no pasa por acá.
+ *   - Google Apps Script y cualquier otro dominio externo (salvo el SDK versionado
+ *     de Firebase Messaging, cache primero): el transporte hacia el servidor es
+ *     una navegación de otro origen y no pasa por acá.
  *   - Rutas fuera del alcance de la App.
  *
  * Este archivo no reenvía solicitudes ni escribe en el backend.
  */
 
-const VERSION = "2026.12.11-3";
+const VERSION = "2026.12.12-1";
 const CACHE_PREFIX = "reclamos-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
+const LIB_CACHE = CACHE_PREFIX + "firebase-13.4.0"; // SDK versionado e inmutable: sobrevive a las versiones de la App
+
+// Firebase Messaging (config pública). Las notificaciones push llegan con webpush.notification:
+// el SDK las muestra solo en segundo plano; acá no se vuelve a mostrar nada.
+const FIREBASE_LIB_PREFIX = "https://www.gstatic.com/firebasejs/13.4.0/";
+const FIREBASE_COMPAT = [FIREBASE_LIB_PREFIX + "firebase-app-compat.js", FIREBASE_LIB_PREFIX + "firebase-messaging-compat.js"]; // los usa este SW
+const FIREBASE_LIB_ASSETS = FIREBASE_COMPAT.concat([FIREBASE_LIB_PREFIX + "firebase-app.js", FIREBASE_LIB_PREFIX + "firebase-messaging.js"]); // + módulos que importa la App
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAE3JoxEzDvb-ULn5y8YMEUkJg6FwlrFpo",
+  authDomain: "reclamos-postventa-37a63.firebaseapp.com",
+  projectId: "reclamos-postventa-37a63",
+  storageBucket: "reclamos-postventa-37a63.firebasestorage.app",
+  messagingSenderId: "124411792898",
+  appId: "1:124411792898:web:b77b5c13671c91dbcde11b",
+};
 
 const SCOPE_URL = new URL("./", self.location).href;
 const INDEX_URL = new URL("./index.html", self.location).href;
@@ -39,6 +55,15 @@ self.addEventListener("install", (event) => {
       const shell = await caches.open(SHELL_CACHE);
       // cache: "reload" evita copiar una versión vieja desde la caché HTTP.
       await shell.addAll(SHELL_ASSETS.map((url) => new Request(url, { cache: "reload" })));
+      // SDK de Firebase en caché (mejor esfuerzo; si falla, la instalación sigue).
+      try {
+        const lib = await caches.open(LIB_CACHE);
+        await Promise.all(FIREBASE_LIB_ASSETS.map(async (url) => {
+          if (await lib.match(url)) return;
+          const response = await fetch(new Request(url, { mode: "cors", credentials: "omit" }));
+          if (response.ok) await lib.put(url, response);
+        }));
+      } catch (error) { /* no crítico */ }
       // No se llama a skipWaiting(): la App avisa y el usuario aplica la versión nueva.
     })(),
   );
@@ -50,7 +75,7 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && key !== LIB_CACHE)
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();
@@ -77,6 +102,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Externo: únicamente el SDK versionado de Firebase (cache primero).
+  if (url.href.startsWith(FIREBASE_LIB_PREFIX)) {
+    event.respondWith(cacheFirstLibrary(request));
+    return;
+  }
+
   // Solo el mismo origen y dentro del alcance; el resto va directo a la red.
   if (url.origin !== self.location.origin) return;
   if (!url.href.startsWith(SCOPE_URL)) return;
@@ -90,6 +121,42 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(staleWhileRevalidate(request));
   }
 });
+
+// Toque en una notificación: enfoca una ventana de la App llevándola al link, o abre una nueva.
+self.addEventListener("notificationclick", (event) => {
+  event.stopImmediatePropagation(); // este manejador reemplaza al del SDK (se registra antes que firebase.messaging())
+  event.notification.close();
+  const data = event.notification.data || {};
+  const link = (data.FCM_MSG && data.FCM_MSG.notification && data.FCM_MSG.notification.click_action) ||
+    (data.FCM_MSG && data.FCM_MSG.fcmOptions && data.FCM_MSG.fcmOptions.link) ||
+    (data.fcmOptions && data.fcmOptions.link) || data.link || SCOPE_URL;
+  let destino = SCOPE_URL;
+  try {
+    const u = new URL(link, SCOPE_URL);
+    if (u.href.startsWith(SCOPE_URL)) destino = u.href; // nunca fuera del alcance de la App
+  } catch (error) { /* usa el alcance */ }
+  event.waitUntil(
+    (async () => {
+      const ventanas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const propia = ventanas.find((c) => c.url.startsWith(SCOPE_URL));
+      if (propia) {
+        try { await propia.focus(); } catch (error) { /* sigue */ }
+        try { if (propia.navigate) await propia.navigate(destino); } catch (error) { /* queda enfocada */ }
+        return;
+      }
+      await self.clients.openWindow(destino);
+    })(),
+  );
+});
+
+async function cacheFirstLibrary(request) {
+  const cache = await caches.open(LIB_CACHE);
+  const cached = await cache.match(request.url);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response && response.ok && response.type === "cors") await cache.put(request.url, response.clone());
+  return response;
+}
 
 function isAppShellPath(url) {
   const scopePath = new URL(SCOPE_URL).pathname;
@@ -150,4 +217,14 @@ function offlineFallback() {
     "no se guardó en este dispositivo. Conectate a internet y volvé a intentar.</p>" +
     '<button onclick="location.reload()">Reintentar</button></main></body></html>';
   return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
+// Al final a propósito: el notificationclick de arriba debe registrarse antes que el del SDK.
+// Si importScripts falla (sin conexión), el SW sigue funcionando sin push de fondo.
+try {
+  importScripts(...FIREBASE_COMPAT);
+  firebase.initializeApp(FIREBASE_CONFIG);
+  firebase.messaging();
+} catch (error) {
+  // Sin conexión al instalar: el SW se instala igual y las push quedan para la próxima versión del SW.
 }
