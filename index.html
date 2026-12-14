@@ -233,6 +233,29 @@ h1,h2,h3,p{margin:0}
 .prod{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-weight:600;border:1px solid var(--green-line);background:var(--green-bg);color:var(--green-ink)}
 .prod.warn{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber-ink)}
 .prod.neutral{border-color:var(--line);background:var(--surface-2);color:var(--ink-2)}
+/* Reclamo desde la boleta */
+.inicio{display:grid;gap:12px;margin-top:16px}
+.ayuda-inicio{font-size:15px;color:var(--ink-2)}
+.btn-file{position:relative;cursor:pointer;overflow:hidden}
+.btn-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.btn-file:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+.link-sec{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;border:0;background:transparent;color:var(--brand);font-size:16px;font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.leyendo{display:grid;gap:14px;padding:28px 0 20px}
+progress.cargando{width:100%;height:8px;accent-color:var(--brand)}
+.leyendo-txt{font-size:17px;font-weight:700;color:var(--ink-2)}
+.ver-boleta{margin-bottom:16px}
+.pcards{border:0;margin:0 0 16px;padding:0;display:grid;gap:8px;min-width:0}
+.pcards legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.pcard{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.pcard input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pcard .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);background:var(--surface)}
+.pcard.on{border-color:var(--brand);border-width:1.5px;background:var(--brand-soft)}
+.pcard.on .dot{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 4px var(--brand-soft)}
+.pcard:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+.pc-txt{display:grid;gap:1px;min-width:0}
+.pcard .cod{font-weight:800;font-size:17px}
+.pcard .des{color:var(--ink-2);overflow-wrap:anywhere}
+.pcard .nf{font-size:13px;font-weight:600;color:var(--amber-ink)}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg3 button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .seg3 button[aria-checked="true"]{border-width:1.5px}
@@ -345,7 +368,7 @@ body.ficha-abierta #avisos,body.nuevo-abierto #avisos{bottom:calc(var(--safe-b) 
 "use strict";
 
 // ───────────────────────── Constantes ─────────────────────────
-const APP_VERSION = "2026.12.12-1";
+const APP_VERSION = "2026.12.14-1";
 const API_URL = "https://script.google.com/macros/s/AKfycbxbhEw8DqmqSLIbHu6vFZDa-JcjgK2Y5tg7gfwGUm0qWQju4g2AYXI28Gs-DVCIMBhc/exec";
 const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo");
 const KEY = (n) => (DEMO ? "reclamos-demo-" : "reclamos-") + n;
@@ -359,7 +382,7 @@ const etiquetaEstado = e => ETIQUETA_ESTADO[e] || e;
 const TONO = { "Pendiente": "gray", "Registrado": "blue", "Recibido": "blue", "Solicitar técnico": "orange", "Tecnico asignado": "orange", "Enviado a servicio técnico": "orange", "Ingreso a servicio técnico": "orange", "Producto llego a sucursal": "green", "Cambio autorizado": "green", "Caso resuelto": "green2", "Finalizado": "gray" };
 const DESC_ESTADO = { "Pendiente": "Sin mensaje al cliente", "Finalizado": "Pasa al histórico" };
 const MSG_OFFLINE = "Sin conexión: se guardó y se envía solo al volver la señal.";
-const TIPOS = { alta: ["plus-circle", "Alta"], estado: ["arrow-circle", "Estado"], nota: ["file-text", "Nota"], responsable: ["user", "Responsable"], prioridad: ["flag", "Prioridad"], seguimiento: ["calendar", "Seguimiento"], archivado: ["archive", "Archivado"] };
+const TIPOS = { alta: ["plus-circle", "Alta"], estado: ["arrow-circle", "Estado"], nota: ["file-text", "Nota"], responsable: ["user", "Responsable"], prioridad: ["flag", "Prioridad"], seguimiento: ["calendar", "Seguimiento"], archivado: ["archive", "Archivado"], boleta: ["file-text", "Boleta"] };
 
 const ICONS = {
   search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
@@ -380,6 +403,8 @@ const ICONS = {
   archive: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
   "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   "plus-circle": '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
@@ -483,7 +508,7 @@ function postToAppsScript(payload) {
   document.body.appendChild(frame);
   return new Promise((resolve, reject) => {
     let settled = false;
-    const timeout = setTimeout(() => finish(new Error("El servidor no confirmó a tiempo.")), 30000);
+    const timeout = setTimeout(() => finish(new Error("El servidor no confirmó a tiempo.")), payload.action === "boleta_leer" ? 90000 : 30000); // leer una boleta (OCR) tarda más
     function finish(error, data) {
       if (settled) return;
       settled = true;
@@ -657,6 +682,7 @@ function textoSync() {
   if (!navigator.onLine) t = "Sin conexión";
   else if (n) t = "Enviando " + n + "…";
   else t = "Al día";
+  if (hayBoletaPendiente()) t += " · Boleta pendiente de subir";
   if (S.datosViejos && S.syncAt) t += " · Datos de las " + hhmm(new Date(S.syncAt));
   return t;
 }
@@ -768,7 +794,8 @@ function vistaYo() {
   const u = S.session.usuario;
   return h("div", { class: "yo" },
     h("div", { class: "yo-card" }, h("h2", { text: u.nombre }), h("p", { class: "meta", text: u.rol === "ADMIN" ? "Administrador" : "Operario" }), h("p", { class: "meta", text: "Versión " + APP_VERSION }),
-      S.cola.length ? h("p", { class: "meta", text: "Sin enviar: " + S.cola.length }) : null),
+      S.cola.length ? h("p", { class: "meta", text: "Sin enviar: " + S.cola.length }) : null,
+      hayBoletaPendiente() ? h("p", { class: "meta", text: "Boleta pendiente de subir" }) : null),
     vistaNotificaciones(),
     h("button", { type: "button", class: "btn ghost-danger block", onclick: cerrarSesion }, ico("logout", 20), "Cerrar sesión"));
 }
@@ -1017,7 +1044,7 @@ function renderFicha(entrada) {
 
   const tel = c.telefono ? h("a", { class: "tel", href: "tel:" + String(c.telefono).replace(/[^\d+]/g, "") }, ico("phone", 20), c.telefono) : "—";
   wrap.append(
-    bloque("Cliente", [["DNI", val(c.dni)], ["Teléfono", tel], ["Factura", val(c.factura)]]),
+    bloque("Cliente", [["DNI", val(c.dni)], ["Teléfono", tel], ["Factura", val(c.factura)], c.boletaUrl && URL_BOLETA_RE.test(c.boletaUrl) ? ["Boleta", h("a", { class: "tel", href: c.boletaUrl, target: "_blank", rel: "noopener" }, ico("file-text", 20), "Ver boleta")] : null].filter(Boolean)),
     bloque("Producto", [["Código", val(c.codigo)], ["Descripción", val(c.descripcion)]]),
     h("section", { class: "bloque" }, h("h3", { text: "Problema" }), h("p", { class: "txt", text: val(c.problema) })),
     h("section", { class: "bloque" }, h("h3", { text: "Observaciones" }), h("p", { class: "txt", text: val(c.obs) })));
@@ -1145,8 +1172,9 @@ function avisoError(e) {
 
 // ───────────────────────── Escrituras y cola offline ─────────────────────────
 const guardarCola = () => ls("cola", S.cola);
-function escribir(payload) {
+function escribir(payload, extra) {
   const op = { id: payload.requestId || uuid(), action: payload.action, numCaso: payload.numCaso || "", payload: Object.assign({}, payload), intentos: 0, rechazos: 0 };
+  if (extra) Object.assign(op, extra); // extra.boleta: reclamo compuesto, la boleta se sube antes de crearlo
   op.payload.requestId = op.id;
   S.cola.push(op);
   guardarCola();
@@ -1191,8 +1219,13 @@ async function flush() {
       const op = S.cola[0];
       const w = waiters.get(op.id);
       try {
+        if (op.boleta && !op.payload.boletaFileId) {
+          // Compuesto: primero la boleta (mismo requestId); manda lo que se tipeó, no lo que se lea del archivo
+          const sub = await subirBoletaPendiente(op);
+          op.payload.boletaFileId = sub.fileId; guardarCola();
+        }
         const data = await api(op.payload);
-        S.cola.shift(); guardarCola(); enviados++;
+        S.cola.shift(); guardarCola(); enviados++; soltarBoleta(op);
         if (w) { waiters.delete(op.id); w.resolve({ data }); }
       } catch (e) {
         if (e.codigo === "SESION") { if (w) { waiters.delete(op.id); w.resolve({ queued: true }); } return; }
@@ -1205,7 +1238,7 @@ async function flush() {
         // RECHAZADA: quien está mirando la pantalla lo ve al instante; lo que quedó de otra sesión se descarta al 3.er rechazo.
         op.rechazos = (op.rechazos || 0) + 1;
         if (w || op.rechazos >= 3) {
-          S.cola.shift(); guardarCola(); recargar = true;
+          S.cola.shift(); guardarCola(); recargar = true; soltarBoleta(op);
           if (w) { waiters.delete(op.id); w.reject(e); }
           else aviso({ tono: "error", texto: "Un cambio guardado en el caso " + (op.numCaso || "nuevo") + " no se pudo aplicar: " + e.message });
         } else { guardarCola(); break; }
@@ -1272,8 +1305,8 @@ function buscarRemoto(q) {
 // ───────────────────────── Nuevo reclamo ─────────────────────────
 const COD_RE = /^[A-Z]{2}\d{4}$/;
 function abrirNuevo() {
-  S.nuevo = { paso: 1, requestId: uuid(), enviando: false, err: {}, errGeneral: "", prod: null, codChecked: "",
-    d: { nombre: "", dni: "", telefono: "", factura: "", codigo: "", problema: "", prioridad: "Normal", responsable: S.session.usuario.nombre } };
+  S.nuevo = { modo: "inicio", paso: 1, requestId: uuid(), enviando: false, err: {}, errGeneral: "", prod: null, codChecked: "", errInicio: "", tocados: {}, bol: null, seqLeer: 0, bolReqId: "",
+    d: { nombre: "", dni: "", telefono: "", factura: "", fechaCompra: "", codigo: "", problema: "", prioridad: "Normal", responsable: S.session.usuario.nombre } };
   if (!(history.state && history.state.nuevo)) history.pushState({ nuevo: 1 }, "");
   document.body.classList.add("nuevo-abierto");
   renderNuevo();
@@ -1296,14 +1329,23 @@ function campo(o) {
   const msg = n.err[o.k];
   const ctl = h(o.area ? "textarea" : "input", Object.assign({ id, "aria-invalid": msg ? "true" : null, "aria-describedby": id + "-d", value: n.d[o.k], maxlength: o.max, autocomplete: o.auto || "off" }, o.area ? { rows: "5" } : { type: "text" }, o.attrs || {}));
   const dd = h("div", { id: id + "-d" }, o.help ? h("p", { class: "help", text: o.help }) : null, msg ? h("p", { class: "err", role: "alert" }, ico("alert", 16), msg) : null);
+  // Validación en vivo (formulario de boleta): repinta solo el mensaje, sin perder el foco
+  dd.repintar = (m) => {
+    dd.replaceChildren(...[o.help ? h("p", { class: "help", text: o.help }) : null, m ? h("p", { class: "err", role: "alert" }, ico("alert", 16), m) : null].filter(Boolean));
+    ctl.setAttribute("aria-invalid", m ? "true" : "false");
+    box.className = "field" + (m ? " bad" : "");
+  };
   const cuenta = o.area ? h("span", { class: "count num", text: n.d[o.k].length + "/" + o.max }) : null;
   ctl.addEventListener("input", () => {
     if (o.upper) { const p = ctl.selectionStart; ctl.value = ctl.value.toUpperCase(); try { ctl.setSelectionRange(p, p); } catch (e) { /* tipo sin selección */ } }
+    if (o.fmt) ctl.value = o.fmt(ctl.value);
     n.d[o.k] = ctl.value;
     if (cuenta) cuenta.textContent = ctl.value.length + "/" + o.max;
     if (o.onInput) o.onInput(ctl.value);
   });
-  return h("div", { class: "field" + (msg ? " bad" : "") }, h("label", { for: id, text: o.label }), ctl, cuenta, dd);
+  if (o.onBlur) ctl.addEventListener("blur", o.onBlur);
+  const box = h("div", { class: "field" + (msg ? " bad" : "") }, h("label", { for: id, text: o.label }), ctl, cuenta, dd);
+  return box;
 }
 function validarPaso(p) {
   const d = S.nuevo.d, e = {};
@@ -1323,6 +1365,9 @@ function renderNuevo(foco) {
   const n = S.nuevo;
   if (!n) return;
   const root = $("#nuevo");
+  if (n.modo === "inicio") return renderInicio();
+  if (n.modo === "leyendo") return renderLeyendo();
+  if (n.modo === "boleta") return renderBoleta(foco);
   const titulos = { 1: "Cliente", 2: "Producto", 3: "Problema" };
   let cuerpo;
   if (n.paso === 1) {
@@ -1402,6 +1447,335 @@ async function crearReclamo() {
     if (!S.nuevo) return;
     n.enviando = false;
     n.errGeneral = e.serverRejected ? e.message : "No se pudo crear el reclamo. Revisá la conexión y probá de nuevo.";
+    renderNuevo(true);
+  }
+}
+
+// ───────────────────────── Reclamo desde la boleta (foto o PDF) ─────────────────────────
+// Un solo boleta_leer por archivo. Sin red: el archivo queda en IndexedDB (clave = requestId) y se encola un
+// "crear" compuesto que, al volver la señal, sube la boleta (mismo requestId) y recién después crea el reclamo.
+const MIN_TEXTO = 80;                     // menos caracteres que esto = PDF escaneado: lo lee el OCR del servidor
+const MAX_BOLETA = 15 * 1024 * 1024;      // ≈ el límite de 20 MB en base64 del servidor
+const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const MSG_IMAGEN = "No pude abrir esa imagen; sacá la foto con la cámara o elegí JPG/PDF.";
+const URL_BOLETA_RE = /^https:\/\/drive\.google\.com\//;
+let pdfjsPromesa = null;
+function cargarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromesa) {
+    pdfjsPromesa = new Promise((ok, fallo) => {
+      const s = document.createElement("script");
+      s.src = PDFJS_URL; s.crossOrigin = "anonymous"; s.async = true;
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; ok(window.pdfjsLib); };
+      s.onerror = () => { pdfjsPromesa = null; s.remove(); fallo(new Error("No cargó pdf.js")); };
+      document.head.appendChild(s);
+    });
+  }
+  return pdfjsPromesa;
+}
+const esPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+// Texto de la página 1, un renglón por posición vertical (igual que el lector de Stock de motos)
+async function textoPdf(file) {
+  const lib = await cargarPdfJs();
+  const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const page = await pdf.getPage(1);
+  const items = (await page.getTextContent()).items.filter((i) => i.str.trim());
+  const lineas = [];
+  items.forEach((i) => {
+    const y = i.transform[5], x = i.transform[4];
+    let l = lineas.find((r) => Math.abs(r.y - y) < 3);
+    if (!l) lineas.push(l = { y, partes: [] });
+    l.partes.push({ x, s: i.str });
+  });
+  return lineas.sort((a, b) => b.y - a.y).map((l) => l.partes.sort((a, b) => a.x - b.x).map((p) => p.s).join(" ")).join("\n");
+}
+// Fotos: JPEG de hasta 2400 px de lado; alcanza para el OCR y sube rápido desde el celular
+async function aJpeg(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 2400 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok, fallo) => c.toBlob((b) => (b ? ok(b) : fallo(new Error("toBlob"))), "image/jpeg", 0.85));
+}
+function aBase64(blob) {
+  return new Promise((ok, fallo) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1] || "");
+    r.onerror = () => fallo(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+// → { blob, mime, nombre, texto } o lanza Error con un mensaje para mostrar
+async function prepararBoleta(file) {
+  const nombre = file.name || "boleta";
+  if (esPdf(file)) {
+    let texto = "";
+    try { texto = await textoPdf(file); } catch (e) { /* sin pdf.js o PDF raro: lo lee el OCR del servidor */ }
+    texto = texto.replace(/\s/g, "").length >= MIN_TEXTO ? texto : "";
+    if (file.size > MAX_BOLETA) throw new Error("El PDF pesa más de 15 MB. Elegí uno más liviano o sacale una foto.");
+    return { blob: file, mime: "application/pdf", nombre, texto };
+  }
+  if (!/^image\//.test(file.type || "") && !/\.(jpe?g|png|heic|heif|webp)$/i.test(nombre)) throw new Error("Ese archivo no es una foto ni un PDF.");
+  let blob;
+  try { blob = await aJpeg(file); } catch (e) { throw new Error(MSG_IMAGEN); }
+  if (blob.size > MAX_BOLETA) throw new Error("La foto pesa más de 15 MB. Sacala de nuevo con menos calidad.");
+  return { blob, mime: "image/jpeg", nombre: nombre.replace(/\.\w+$/, "") + ".jpg", texto: "" };
+}
+
+// IndexedDB "reclamos-boletas": archivos que esperan señal para subirse (clave = requestId de boleta_leer)
+function idbBoletas() {
+  return new Promise((ok, fallo) => {
+    const r = indexedDB.open("reclamos-boletas", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("archivos");
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => fallo(r.error || new Error("IndexedDB"));
+  });
+}
+function idbOp(modo, fn) {
+  return idbBoletas().then((db) => new Promise((ok, fallo) => {
+    const tx = db.transaction("archivos", modo);
+    const rq = fn(tx.objectStore("archivos"));
+    tx.oncomplete = () => ok(rq && rq.result);
+    tx.onerror = tx.onabort = () => fallo(tx.error || new Error("IndexedDB"));
+  }));
+}
+const boletaGuardar = (id, v) => idbOp("readwrite", (s) => s.put(v, id));
+const boletaPedir = (id) => idbOp("readonly", (s) => s.get(id));
+const boletaBorrar = (id) => idbOp("readwrite", (s) => s.delete(id)).catch(() => {});
+const soltarBoleta = (op) => { if (op && op.boleta) boletaBorrar(op.boleta.requestId); };
+const hayBoletaPendiente = () => S.cola.some((o) => o.boleta);
+
+// Sube una boleta que quedó pendiente (la cola la llama antes del "crear"). Devuelve la respuesta de boleta_leer.
+async function subirBoletaPendiente(op) {
+  const reg = await boletaPedir(op.boleta.requestId).catch(() => null);
+  if (!reg || !reg.blob) {
+    const e = new Error("La foto de la boleta ya no está en este teléfono. Cargá el reclamo de nuevo.");
+    e.serverRejected = true; e.codigo = "RECHAZADA";
+    throw e;
+  }
+  const p = { action: "boleta_leer", requestId: op.boleta.requestId, nombre: reg.nombre, mime: reg.mime, base64: await aBase64(reg.blob) };
+  if (reg.texto) p.texto = reg.texto;
+  return api(p);
+}
+
+// ── Pantallas ──
+function topNuevo(sub) {
+  return h("div", { class: "n-top" },
+    h("div", { class: "r" }, h("button", { type: "button", class: "icon-btn soft", "aria-label": "Cerrar y descartar", onclick: cerrarNuevo }, ico("x", 22)), h("h2", { text: "Nuevo reclamo" }), sub ? h("span", { class: "paso num", text: sub }) : null));
+}
+function renderInicio() {
+  const n = S.nuevo, root = $("#nuevo");
+  const entrada = (icono, texto, primario, attrs) => h("label", { class: "btn big block btn-file " + (primario ? "primary" : "out") }, ico(icono, 24), texto,
+    h("input", Object.assign({ type: "file", onchange: elegirBoleta }, attrs)));
+  root.replaceChildren(
+    topNuevo(""),
+    h("div", { class: "n-body" },
+      h("h3", { text: "Cargá el reclamo desde la boleta" }),
+      h("p", { class: "help ayuda-inicio", text: "Sacale una foto o elegí el PDF. Leemos el producto, el N° de factura y los datos del cliente; vos los confirmás." }),
+      n.errInicio ? h("div", { class: "alerta", role: "alert" }, ico("alert", 20), h("span", { text: n.errInicio })) : null,
+      h("div", { class: "inicio" },
+        entrada("camera", "Sacar foto de la boleta", true, { id: "bolFoto", accept: "image/*", capture: "environment" }),
+        entrada("upload", "Elegir PDF o imagen", false, { id: "bolArchivo", accept: "application/pdf,image/*" }),
+        h("button", { type: "button", class: "link-sec", id: "bolSin", onclick: () => { n.modo = "manual"; n.paso = 1; renderNuevo(); } }, "Cargar sin boleta"))));
+}
+function renderLeyendo() {
+  const n = S.nuevo, root = $("#nuevo");
+  root.replaceChildren(
+    topNuevo(""),
+    h("div", { class: "n-body" },
+      h("div", { class: "leyendo", role: "status", "aria-live": "polite" },
+        h("progress", { class: "cargando", "aria-label": "Leyendo la boleta" }),
+        h("p", { class: "leyendo-txt", text: "Leyendo la boleta… puede tardar hasta 30 segundos" })),
+      h("button", { type: "button", class: "btn out big block", id: "bolCancelar", onclick: () => { n.seqLeer++; n.modo = "inicio"; renderNuevo(); } }, "Cancelar")));
+}
+
+async function elegirBoleta(ev) {
+  const n = S.nuevo, input = ev.target;
+  const file = input.files && input.files[0];
+  input.value = ""; // permite volver a elegir el mismo archivo
+  if (!file || !n) return;
+  const seq = ++n.seqLeer;
+  n.errInicio = ""; n.modo = "leyendo"; n.bolReqId = uuid();
+  renderNuevo();
+  let prep;
+  try { prep = await prepararBoleta(file); }
+  catch (e) { if (S.nuevo === n && seq === n.seqLeer) { n.modo = "inicio"; n.errInicio = e.message; renderNuevo(); } return; }
+  if (S.nuevo !== n || seq !== n.seqLeer) return;
+  const reqId = n.bolReqId;
+  let r = null;
+  if (navigator.onLine) {
+    try {
+      const p = { action: "boleta_leer", requestId: reqId, nombre: prep.nombre, mime: prep.mime, base64: await aBase64(prep.blob) };
+      if (prep.texto) p.texto = prep.texto;
+      r = await api(p);
+    } catch (e) {
+      if (S.nuevo !== n || seq !== n.seqLeer) return;
+      if (e.serverRejected && e.codigo !== "OCUPADO" && e.codigo !== "PASAJERO") {
+        if (e.codigo === "SESION") return;
+        n.modo = "inicio"; n.errInicio = e.message; renderNuevo(); return;
+      }
+      r = null; // sin red, timeout (90 s) u ocupado: sigue en modo sin conexión con el mismo requestId
+    }
+  }
+  if (S.nuevo !== n || seq !== n.seqLeer) return;
+  if (r) {
+    const dt = r.datos || {};
+    n.bol = { fileId: r.fileId, url: r.url, ocr: !!r.ocr, aviso: r.aviso || "", items: (dt.items || []).slice(0, 20), sel: null };
+    n.d.nombre = dt.nombre || ""; n.d.dni = dt.dni || ""; n.d.factura = dt.nro || ""; n.d.fechaCompra = dt.fecha || "";
+    if (n.bol.items.length === 1) { n.bol.sel = 0; n.d.codigo = n.bol.items[0].codigo; }
+    else if (!n.bol.items.length) n.bol.sel = "otro";
+  } else {
+    try { await boletaGuardar(reqId, { blob: prep.blob, nombre: prep.nombre, mime: prep.mime, texto: prep.texto }); }
+    catch (e) { if (S.nuevo === n && seq === n.seqLeer) { n.modo = "inicio"; n.errInicio = "No pude guardar la boleta en este teléfono. Conectate a internet y probá de nuevo."; renderNuevo(); } return; }
+    if (S.nuevo !== n || seq !== n.seqLeer) return;
+    n.bol = { pendiente: true, reqId, nombre: prep.nombre, mime: prep.mime, items: [], sel: "otro" };
+  }
+  n.modo = "boleta"; n.tocados = {}; n.err = {};
+  renderNuevo();
+  if (n.bol.sel === "otro" || r) { const f = $("#nuevo .n-body"); if (f) f.scrollTop = 0; }
+}
+
+// ── Formulario con los datos de la boleta ──
+function fechaValida(s) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
+  if (!m) return false;
+  const d = new Date(+m[3], +m[2] - 1, +m[1]);
+  return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && d.getFullYear() >= 2000 && d.getTime() <= Date.now() + 864e5;
+}
+// Mensaje de error de un campo del formulario de boleta ("" = bien)
+function msgCampo(k) {
+  const d = S.nuevo.d;
+  const v = String(d[k] == null ? "" : d[k]).trim();
+  if (k === "factura") return v ? "" : "Falta el N° de factura. Figura junto a “FACTURA N°”.";
+  if (k === "nombre") return v ? "" : "Falta el nombre del cliente.";
+  if (k === "telefono") return /^\d{8,15}$/.test(v.replace(/[\s\-+]/g, "")) ? "" : "El teléfono necesita código de área, sin 0 ni 15. Ej: 3541 555123.";
+  if (k === "problema") return v ? "" : "Contá qué pasó con el producto.";
+  if (k === "dni") return !v || /^\d{7,9}$/.test(v.replace(/[.\s]/g, "")) ? "" : "El DNI son 7 u 8 números, sin puntos.";
+  if (k === "fechaCompra") return !v || fechaValida(v) ? "" : "Escribí la fecha así: 05/11/2026.";
+  if (k === "codigo") return COD_RE.test(v) ? "" : "El código son 2 letras y 4 números. Ej: LB4001.";
+  return "";
+}
+const CAMPOS_OBLIGATORIOS = ["codigo", "problema", "factura", "nombre", "telefono"];
+const boletaValida = () => CAMPOS_OBLIGATORIOS.every((k) => !msgCampo(k)) && !msgCampo("dni") && !msgCampo("fechaCompra");
+const NOMBRE_FALTANTE = { codigo: "el producto", problema: "qué pasó", factura: "el N° de factura", nombre: "el nombre", telefono: "el teléfono" };
+function actualizarGuardar() {
+  const b = $("#nSig");
+  if (b && S.nuevo) b.disabled = S.nuevo.enviando || !boletaValida();
+  const falta = $("#nFalta");
+  if (falta && S.nuevo) {
+    const f = CAMPOS_OBLIGATORIOS.filter((k) => msgCampo(k)).map((k) => NOMBRE_FALTANTE[k]);
+    falta.textContent = f.length ? "Para guardar falta: " + f.join(", ") + "." : "";
+  }
+}
+// Validación en vivo: el error de un campo aparece cuando lo tocaron o ya escribieron algo
+function vivo(k, tocar) {
+  const n = S.nuevo;
+  if (!n || n.modo !== "boleta") return;
+  if (tocar) n.tocados[k] = true;
+  const m = n.tocados[k] || String(n.d[k] || "").trim() ? msgCampo(k) : "";
+  if (m) n.err[k] = m; else delete n.err[k];
+  const dd = $("#n-" + k + "-d");
+  if (dd && dd.repintar) dd.repintar(m);
+  actualizarGuardar();
+}
+function elegirProducto(i) {
+  const n = S.nuevo, b = n.bol;
+  b.sel = i;
+  if (i === "otro") { n.d.codigo = ""; n.codChecked = ""; n.prod = null; }
+  else { n.d.codigo = b.items[i].codigo; n.prod = null; delete n.err.codigo; }
+  renderNuevo();
+  const el = $(i === "otro" ? "#n-codigo" : "#bolProd-" + i);
+  if (el) el.focus();
+}
+function renderBoleta(foco) {
+  const n = S.nuevo, b = n.bol, root = $("#nuevo");
+  const prev = root.getAttribute("data-modo") === "boleta" ? root.querySelector(".n-body") : null;
+  const scroll = prev ? prev.scrollTop : 0;
+  // Lo que vino de la boleta y no cumple el formato se marca de entrada (si no, el botón queda apagado sin explicación)
+  ["factura", "dni", "fechaCompra", "nombre"].forEach((k) => { if (String(n.d[k]).trim() && msgCampo(k)) n.err[k] = msgCampo(k); });
+  const avisos = [];
+  if (b.pendiente) avisos.push(h("div", { class: "aviso-caja", role: "note" }, ico("wifioff", 20), h("span", { text: "Sin conexión. La boleta se sube sola cuando vuelva la señal; mientras tanto completá los datos a mano." })));
+  else {
+    if (b.ocr) avisos.push(h("div", { class: "aviso-caja", role: "note" }, ico("alert", 20), h("span", { text: "Leída con OCR: confirmá número, fecha y DNI." })));
+    if (b.aviso) avisos.push(h("div", { class: "aviso-caja", role: "note" }, ico("alert", 20), h("span", { text: b.aviso })));
+  }
+  // Productos detectados: una tarjeta grande por producto + "Otro código"
+  const grupo = h("fieldset", { class: "pcards" }, h("legend", { text: b.items.length ? "Productos detectados" : "Producto" }));
+  const tarjeta = (i, contenido) => {
+    const on = b.sel === i;
+    const radio = h("input", { type: "radio", name: "bolProd", id: "bolProd-" + i, checked: on ? true : null, onchange: () => elegirProducto(i) });
+    radio.checked = on;
+    return h("label", { class: "pcard" + (on ? " on" : ""), "data-i": String(i), for: "bolProd-" + i }, radio, h("span", { class: "dot", "aria-hidden": "true" }), h("span", { class: "pc-txt" }, contenido));
+  };
+  b.items.forEach((it, i) => grupo.append(tarjeta(i, [h("span", { class: "cod num", text: it.codigo }), h("span", { class: "des", text: it.descStock || it.desc || "Sin descripción" }),
+    it.enStock ? null : h("span", { class: "nf", text: "No está en STOCK" })])));
+  grupo.append(tarjeta("otro", [h("span", { class: "cod", text: "Otro código" })]));
+  if (b.sel === null) grupo.append(h("p", { class: "help", text: "Elegí el producto del reclamo para poder guardar." }));
+  const otro = b.sel === "otro" ? [campo({ k: "codigo", label: "Código del producto", max: 6, upper: true, help: "Ej: LB4001", attrs: { autocapitalize: "characters", spellcheck: "false" }, onInput: (v) => { buscarProducto(v); vivo("codigo"); }, onBlur: () => vivo("codigo", true) }), h("div", { id: "prodRes", "aria-live": "polite" })] : [];
+
+  const prio = h("div", { class: "seg3", role: "radiogroup", "aria-label": "Prioridad" }, ["Normal", "Alta", "Urgente"].map((p) =>
+    h("button", { type: "button", role: "radio", class: p === "Normal" ? "gray" : p === "Alta" ? "amber" : "red", "aria-checked": n.d.prioridad === p ? "true" : "false",
+      onclick: (ev) => { n.d.prioridad = p; prio.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x === ev.currentTarget ? "true" : "false")); } },
+      n.d.prioridad === p ? ico("check", 18) : null, p)));
+  const sel = h("select", { id: "n-resp", onchange: (e) => { n.d.responsable = e.target.value; } }, h("option", { value: "", text: "Sin asignar" }), S.usuarios.map((u) => h("option", { value: u, text: u })));
+  sel.value = n.d.responsable;
+  const f = (k, label, max, extra) => campo(Object.assign({ k, label, max, onInput: () => vivo(k), onBlur: () => vivo(k, true) }, extra));
+  root.replaceChildren(
+    topNuevo(""),
+    h("div", { class: "n-body" },
+      h("h3", { text: b.pendiente ? "Completá los datos" : "Revisá los datos de la boleta" }),
+      avisos,
+      b.url ? h("a", { class: "btn out block ver-boleta", href: b.url, target: "_blank", rel: "noopener" }, ico("file-text", 20), "Ver la boleta") : null,
+      n.errGeneral ? h("div", { class: "alerta", role: "alert" }, ico("alert", 20), h("span", { text: n.errGeneral })) : null,
+      grupo, otro,
+      f("factura", "N° de factura", 30, { attrs: { autocapitalize: "characters" } }),
+      f("fechaCompra", "Fecha de compra (opcional)", 10, { help: "Día, mes y año. Ej: 05/11/2026", fmt: fmtFechaIn, attrs: { inputmode: "numeric", placeholder: "dd/mm/aaaa" } }),
+      f("dni", "DNI (opcional)", 12, { attrs: { inputmode: "numeric", pattern: "[0-9]*" } }),
+      f("nombre", "Nombre y apellido", 80, { attrs: { autocapitalize: "words" } }),
+      f("telefono", "Teléfono WhatsApp", 20, { help: "Con código de área, sin 0 ni 15. Ej: 3541 555123", attrs: { inputmode: "tel", type: "tel" } }),
+      f("problema", "¿Qué pasó?", 1000, { area: true, help: "Contá qué le pasa al producto." }),
+      h("div", { class: "field" }, h("span", { class: "lbl", id: "lblPrio", text: "Prioridad" }), prio),
+      h("div", { class: "field" }, h("label", { for: "n-resp", text: "Responsable" }), h("div", { class: "sel" }, sel, ico("down", 20))),
+      h("p", { class: "help", id: "nFalta", "aria-live": "polite" })),
+    h("div", { class: "n-foot" },
+      h("button", { type: "button", class: "btn out big", disabled: n.enviando, onclick: cerrarNuevo }, "Cancelar"),
+      h("button", { type: "button", class: "btn primary big", id: "nSig", disabled: n.enviando || !boletaValida(), onclick: crearReclamoBoleta }, n.enviando ? "Guardando…" : "Guardar reclamo")));
+  root.setAttribute("data-modo", "boleta");
+  actualizarGuardar();
+  if (b.sel === "otro") pintarProducto();
+  const cuerpo = root.querySelector(".n-body");
+  if (cuerpo) cuerpo.scrollTop = scroll;
+  const primerError = root.querySelector('[aria-invalid="true"]');
+  if (foco && primerError) primerError.focus();
+}
+// 05112026 → 05/11/2026
+const fmtFechaIn = (v) => { const d = String(v).replace(/\D/g, "").slice(0, 8); return d.length > 4 ? d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4) : d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d; };
+
+async function crearReclamoBoleta() {
+  const n = S.nuevo, b = n.bol, d = n.d;
+  if (n.enviando) return;
+  if (!boletaValida()) { CAMPOS_OBLIGATORIOS.concat(["dni", "fechaCompra"]).forEach((k) => vivo(k, true)); return; }
+  n.enviando = true; n.errGeneral = ""; renderNuevo(true);
+  const desc = b.sel !== "otro" && b.items[b.sel] ? (b.items[b.sel].descStock || b.items[b.sel].desc) : (n.prod && n.prod.estado === "ok" ? n.prod.desc : "");
+  const payload = { action: "crear", requestId: n.requestId, nombre: d.nombre.trim(), dni: d.dni.replace(/[.\s]/g, ""), telefono: d.telefono.trim(), factura: d.factura.trim(), codigo: d.codigo,
+    problema: d.problema.trim(), prioridad: d.prioridad, responsable: d.responsable };
+  if (desc) payload.descripcion = desc;
+  if (d.fechaCompra.trim()) payload.fechaCompra = d.fechaCompra.trim();
+  if (b.fileId) payload.boletaFileId = b.fileId;
+  try {
+    const r = await escribir(payload, b.pendiente ? { boleta: { requestId: b.reqId, nombre: b.nombre, mime: b.mime } } : null);
+    if (r.queued) { cerrarNuevoUI(); if (history.state && history.state.nuevo) history.back(); avisoCola(r); return; }
+    const num = r.data.numCaso;
+    cerrarNuevoUI();
+    const base = { numCaso: num, nombre: payload.nombre, dni: payload.dni, telefono: payload.telefono, factura: payload.factura, codigo: payload.codigo, descripcion: r.data.descripcion || desc || "", problema: payload.problema,
+      estado: "Pendiente", responsable: payload.responsable, prioridad: payload.prioridad, fecha: new Date().toISOString(), ultAct: new Date().toISOString(), boletaUrl: b.url || null };
+    aviso({ tono: "ok", texto: num + " creado", ms: 12000, acciones: [{ texto: "Abrir caso", primario: true, fn: () => abrirFicha(num, base) }, { texto: "Cargar otro", fn: abrirNuevo }] });
+  } catch (e) {
+    if (!S.nuevo) return;
+    n.enviando = false;
+    n.errGeneral = e.serverRejected ? e.message : "No se pudo guardar el reclamo. Revisá la conexión y probá de nuevo.";
     renderNuevo(true);
   }
 }
@@ -1560,6 +1934,14 @@ function demoRun(p) {
     if (!COD_RE.test(cod)) throw demoErr("Código inválido. Formato: 2 letras + 4 dígitos (Ej: LB4001)");
     return { ok: true, codigo: cod, descripcion: db.stock[cod] || "" };
   }
+  if (a === "boleta_leer") {
+    // Lectura falsa: 2 productos de ejemplo; un PDF sale como "digital" y una foto como "leída con OCR"
+    const pdf = p.mime === "application/pdf";
+    db.boletas = db.boletas || {};
+    const id = db.boletas[p.requestId] || (db.boletas[p.requestId] = "demo" + uuid().replace(/-/g, ""));
+    return { ok: true, fileId: id, url: "https://drive.google.com/file/d/" + id + "/view", ocr: !pdf, datos: { nro: "1348-00013446", fecha: "05/11/2026", doc: "20-12345678-9", dni: "12345678", nombre: "PEREZ JUAN CARLOS",
+      items: [{ codigo: "LB4001", desc: "Lavarropas Drean 8kg", enStock: true, descStock: db.stock.LB4001 }, { codigo: "ZZ9999", desc: "Producto que no está en el STOCK", enStock: false, descStock: "" }] } };
+  }
   if (a === "mensaje") {
     const cc = abierto(p.numCaso) || db.hist.find((x) => x.numCaso === p.numCaso);
     if (!cc) throw demoErr("No se encontró el caso " + p.numCaso + ".");
@@ -1579,11 +1961,13 @@ function demoRun(p) {
   }
   if (a === "crear") {
     if (db.reqs[p.requestId]) return { ok: true, numCaso: db.reqs[p.requestId], descripcion: db.stock[p.codigo] || "", duplicado: true };
-    if (!p.nombre || !p.dni || !p.telefono || !p.codigo || !p.problema) throw demoErr("Faltan datos del reclamo.");
+    if (!p.nombre || !(p.dni || p.boletaFileId) || !p.telefono || !p.codigo || !p.problema) throw demoErr("Faltan datos del reclamo.");
+    if (p.boletaFileId && !p.factura) throw demoErr("Con boleta, el N° de factura es obligatorio.");
     const num = "R-" + String(db.sig++).padStart(6, "0");
     const ahora = new Date().toISOString();
-    const c = { numCaso: num, fecha: ahora, dni: p.dni, nombre: p.nombre, telefono: p.telefono, factura: p.factura || "", codigo: p.codigo, descripcion: db.stock[p.codigo] || "", problema: p.problema, estado: "Pendiente", ultAct: ahora, obs: "", responsable: p.responsable || "", proxSeg: null, prioridad: p.prioridad || "Normal", seg: [] };
+    const c = { numCaso: num, fecha: ahora, dni: p.dni, nombre: p.nombre, telefono: p.telefono, factura: p.factura || "", codigo: p.codigo, descripcion: db.stock[p.codigo] || p.descripcion || "", problema: p.problema, estado: "Pendiente", ultAct: ahora, obs: p.fechaCompra ? "Fecha de compra: " + p.fechaCompra : "", boletaUrl: p.boletaFileId ? "https://drive.google.com/file/d/" + p.boletaFileId + "/view" : null, responsable: p.responsable || "", proxSeg: null, prioridad: p.prioridad || "Normal", seg: [] };
     log(c, "alta", "Reclamo creado · " + (c.descripcion || p.codigo) + " · Prioridad " + c.prioridad + (c.responsable ? " · Responsable " + c.responsable : ""));
+    if (p.boletaFileId) log(c, "boleta", "Boleta adjunta");
     db.casos.push(c);
     db.reqs[p.requestId] = num;
     return { ok: true, numCaso: num, descripcion: c.descripcion, duplicado: false };

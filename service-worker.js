@@ -7,17 +7,22 @@
  * Qué NUNCA se intercepta ni se guarda:
  *   - Solicitudes que no sean GET (altas, cambios, notas).
  *   - Google Apps Script y cualquier otro dominio externo (salvo el SDK versionado
- *     de Firebase Messaging, cache primero): el transporte hacia el servidor es
+ *     de Firebase Messaging y pdf.js 3.11.174, cache primero): el transporte hacia el servidor es
  *     una navegación de otro origen y no pasa por acá.
  *   - Rutas fuera del alcance de la App.
  *
  * Este archivo no reenvía solicitudes ni escribe en el backend.
  */
 
-const VERSION = "2026.12.12-1";
+const VERSION = "2026.12.14-1";
 const CACHE_PREFIX = "reclamos-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const LIB_CACHE = CACHE_PREFIX + "firebase-13.4.0"; // SDK versionado e inmutable: sobrevive a las versiones de la App
+const PDFJS_CACHE = CACHE_PREFIX + "pdfjs-3.11.174"; // pdf.js (lector de boletas en PDF), mismo criterio: versionado, cache primero
+
+// pdf.js 3.11.174 desde cdnjs: la App lo carga bajo demanda; acá solo se guarda para poder leer PDF sin señal.
+const PDFJS_PREFIX = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const PDFJS_ASSETS = [PDFJS_PREFIX + "pdf.min.js", PDFJS_PREFIX + "pdf.worker.min.js"];
 
 // Firebase Messaging (config pública). Las notificaciones push llegan con webpush.notification:
 // el SDK las muestra solo en segundo plano; acá no se vuelve a mostrar nada.
@@ -64,6 +69,15 @@ self.addEventListener("install", (event) => {
           if (response.ok) await lib.put(url, response);
         }));
       } catch (error) { /* no crítico */ }
+      // pdf.js en caché (mejor esfuerzo, igual que el SDK de Firebase).
+      try {
+        const pdf = await caches.open(PDFJS_CACHE);
+        await Promise.all(PDFJS_ASSETS.map(async (url) => {
+          if (await pdf.match(url)) return;
+          const response = await fetch(new Request(url, { mode: "cors", credentials: "omit" }));
+          if (response.ok) await pdf.put(url, response);
+        }));
+      } catch (error) { /* no crítico */ }
       // No se llama a skipWaiting(): la App avisa y el usuario aplica la versión nueva.
     })(),
   );
@@ -75,7 +89,7 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && key !== LIB_CACHE)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE && key !== LIB_CACHE && key !== PDFJS_CACHE)
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();
@@ -102,9 +116,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Externo: únicamente el SDK versionado de Firebase (cache primero).
-  if (url.href.startsWith(FIREBASE_LIB_PREFIX)) {
-    event.respondWith(cacheFirstLibrary(request));
+  // Externo: únicamente el SDK versionado de Firebase y pdf.js (cache primero).
+  const libreria = url.href.startsWith(FIREBASE_LIB_PREFIX) ? LIB_CACHE : url.href.startsWith(PDFJS_PREFIX) ? PDFJS_CACHE : "";
+  if (libreria) {
+    event.respondWith(cacheFirstLibrary(request, libreria));
     return;
   }
 
@@ -149,8 +164,8 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-async function cacheFirstLibrary(request) {
-  const cache = await caches.open(LIB_CACHE);
+async function cacheFirstLibrary(request, nombreCache) {
+  const cache = await caches.open(nombreCache);
   const cached = await cache.match(request.url);
   if (cached) return cached;
   const response = await fetch(request);
